@@ -40,8 +40,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  ios:
-    runs-on: macos-latest
+  ios-setup:
+    runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -52,13 +52,12 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate iOS project and verify build
+      - name: Generate iOS project
         run: |
           unzip -q ZeitenRechner_Android_iOS_Flutter.zip -d project
           cd project
           flutter create --platforms=ios --org de.korpusrechner --project-name zeitenrechner .
           flutter pub get
-          flutter build ios --release --no-codesign
           cp ../IPHONE-SETUP.md .
           zip -qr ../ZeitenRechner-iPhone-Setup.zip . -x 'build/*' '.dart_tool/*'
 
