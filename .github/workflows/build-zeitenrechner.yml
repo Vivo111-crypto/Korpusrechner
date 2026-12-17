@@ -28,6 +28,7 @@ jobs:
         run: |
           unzip -q ZeitenRechner_Android_iOS_Flutter.zip -d project
           cd project
+          flutter create --platforms=android --org de.korpusrechner --project-name zeitenrechner .
           flutter pub get
           flutter build apk --release
 
