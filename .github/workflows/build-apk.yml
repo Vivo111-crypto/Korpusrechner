@@ -1,0 +1,70 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Unpack project and align JVM targets
+        run: |
+          unzip -q KorpusRechnerAndroid.zip -d project
+          python3 - <<'PY'
+          from pathlib import Path
+
+          build_file = Path("project/app/build.gradle.kts")
+          content = build_file.read_text()
+          marker = "    buildFeatures { compose = true }"
+          replacement = "\n".join([
+              "    compileOptions {",
+              "        sourceCompatibility = JavaVersion.VERSION_17",
+              "        targetCompatibility = JavaVersion.VERSION_17",
+              "    }",
+              "    kotlinOptions { jvmTarget = \"17\" }",
+              marker,
+          ])
+          if marker not in content:
+              raise SystemExit("Could not find Android buildFeatures block to align JVM targets")
+          build_file.write_text(content.replace(marker, replacement, 1))
+          PY
+
+      - name: Build debug APK
+        run: |
+          cd project
+          gradle assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KorpusRechner-debug-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
