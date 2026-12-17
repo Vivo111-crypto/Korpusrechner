@@ -1,0 +1,70 @@
+name: Build ZeitenRechner
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ZeitenRechner_Android_iOS_Flutter.zip
+      - .github/workflows/build-zeitenrechner.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Unpack and build Android app
+        run: |
+          unzip -q ZeitenRechner_Android_iOS_Flutter.zip -d project
+          cd project
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeitenRechner-Android-APK
+          path: project/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS project and verify build
+        run: |
+          unzip -q ZeitenRechner_Android_iOS_Flutter.zip -d project
+          cd project
+          flutter create --platforms=ios --org de.korpusrechner --project-name zeitenrechner .
+          flutter pub get
+          flutter build ios --release --no-codesign
+          cp ../IPHONE-SETUP.md .
+          zip -qr ../ZeitenRechner-iPhone-Setup.zip . -x 'build/*' '.dart_tool/*'
+
+      - name: Upload iPhone setup project
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeitenRechner-iPhone-Setup
+          path: ZeitenRechner-iPhone-Setup.zip
+          if-no-files-found: error
+          retention-days: 7
