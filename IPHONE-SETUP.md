@@ -11,7 +11,7 @@ werden ein Mac, Flutter und Xcode benötigt.
    **Bundle Identifier** und ein persönliches **Team** auswählen.
 5. Ein iPhone verbinden, es als Zielgerät auswählen und in Xcode **Run** drücken.
 
-Der enthaltene iOS-Build ist nicht signiert und kann nicht direkt auf einem
-iPhone installiert werden. Xcode muss die App mit dem eigenen Apple-Konto
-signieren. Für eine Veröffentlichung im App Store ist eine kostenpflichtige
+Das Setup-Archiv enthält noch keine installierbare iOS-App und keine Signatur.
+Xcode muss die App mit dem eigenen Apple-Konto signieren. Für eine
+Veröffentlichung im App Store ist eine kostenpflichtige
 Apple-Developer-Mitgliedschaft erforderlich.
